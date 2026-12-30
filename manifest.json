@@ -1,0 +1,32 @@
+{
+  "name": "La Casa Cápsula · Sello HV · Casa del Golfo",
+  "short_name": "Casa Cápsula",
+  "description": "Vivienda chica, fresca y elevada para el calor y las inundaciones del Golfo. © 2026 Héctor Valencia",
+  "lang": "es-MX",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d2b3a",
+  "theme_color": "#0b6e7a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
