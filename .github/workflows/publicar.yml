@@ -1,0 +1,67 @@
+name: Publicar La Casa Cápsula v1.6
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar sitio y restaurar iconos/APK firmado
+        run: |
+          mkdir -p _site/app
+          for item in index.html descarga.html manifest.json sw.js icon.svg qr.svg \
+                      LICENSE AUTORIA.md README.md kit-lanzamiento.md; do
+            cp -r "$item" _site/
+          done
+          cp app/index.html _site/app/index.html
+          python3 scripts/decode-assets.py _site
+          sha256sum la-casa-capsula.apk | tee apk-sha256.txt
+          ls -lh la-casa-capsula.apk _site/index.html _site/app/index.html _site/descarga.html
+
+      - name: Activar GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Subir sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Desplegar sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Publicar APK Android v1.6
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.6
+          name: La Casa Cápsula v1.6 FINAL · BLINDAJE
+          body: |
+            Descarga para Android de La Casa Cápsula v1.6 FINAL · BLINDAJE.
+            Casita fresca y elevada para el calor y las inundaciones del Golfo: diseña tu casa, camínala por dentro, plano con medidas, materiales y costo por etapa (precios por confirmar), ahorro, agua de lluvia, un día y un año en tu casa, lista para tormentas y diario de obra.
+            Trae códigos de regalo 🎁: el dueño genera pases gratis en su panel 👑 y la familia los canjea en «Tengo un código de regalo». Palabra de recuperación del PIN y respaldo completo de dueño.
+            Abre con el intro oficial de Héctor Valencia v22.4. © 2026 Héctor Valencia · Sello HV · Casa del Golfo.
+            Anteproyecto para planear y ahorrar; no sustituye ingeniero ni permisos. Escenas fotorrealistas originales, recreaciones ilustrativas.
+            Gratis en prueba. Planes accesibles: Gratis / Vecino $29 / Familia $49.
+            SHA-256 del APK: ver archivo apk-sha256.txt adjunto.
+          files: |
+            la-casa-capsula.apk
+            apk-sha256.txt
